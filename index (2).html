@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Steal a Brainrot Value Bot</title>
+<style>
+body {
+  background:#0f0f0f;
+  color:#fff;
+  font-family: Arial, sans-serif;
+  padding:20px;
+}
+h1 {
+  text-align:center;
+  color:#00ffcc;
+}
+.box {
+  background:#1a1a1a;
+  padding:15px;
+  margin:15px auto;
+  max-width:600px;
+  border-radius:10px;
+}
+input, button {
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:5px;
+  border:none;
+}
+button {
+  background:#00ffcc;
+  font-weight:bold;
+  cursor:pointer;
+}
+pre {
+  background:#000;
+  padding:10px;
+  border-radius:5px;
+  white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+<h1>🧠 Steal a Brainrot Trading Bot</h1>
+
+<div class="box">
+<h2>🔍 Check Value</h2>
+<input id="single" placeholder="Brainrot name">
+<button onclick="checkValue()">Check</button>
+<pre id="singleOut"></pre>
+</div>
+
+<div class="box">
+<h2>⚖️ Trade Checker</h2>
+<input id="trade1" placeholder="Your brainrot">
+<input id="trade2" placeholder="Their brainrot">
+<button onclick="checkTrade()">Check Trade</button>
+<pre id="tradeOut"></pre>
+</div>
+
+<div class="box">
+<h2>💰 Profit Calculator</h2>
+<input id="profit" placeholder="Brainrot name">
+<button onclick="calcProfit()">Calculate</button>
+<pre id="profitOut"></pre>
+</div>
+
+<script>
+const tierMultiplier = { S:1.5, A:1.25, B:1.0, C:0.75 };
+
+const brainrots = {
+  "skibidi toilet":{tier:"S",cost:300e9,mps:330e6,rarity:"OG"},
+  "dragon gingerini":{tier:"S",cost:300e9,mps:300e6,rarity:"Secret"},
+  "meowl":{tier:"S",cost:350e9,mps:275e6,rarity:"OG"},
+  "strawberry elephant":{tier:"S",cost:500e9,mps:250e6,rarity:"OG"},
+  "cooki and milki":{tier:"S",cost:100e9,mps:155e6,rarity:"Secret"},
+  "headless horseman":{tier:"S",cost:150e9,mps:175e6,rarity:"Secret"},
+  "reinito sleighito":{tier:"S",cost:60e9,mps:140e6,rarity:"Secret"},
+  "la casa boo":{tier:"S",cost:40e9,mps:100e6,rarity:"Secret"},
+  "dragon cannelloni":{tier:"S",cost:100e9,mps:100e6,rarity:"Secret"},
+  "festive 67":{tier:"S",cost:16e9,mps:67e6,rarity:"Secret"},
+  "spaghetti tualetti":{tier:"S",cost:15e9,mps:60e6,rarity:"Secret"},
+  "jolly jolly sahur":{tier:"S",cost:8e9,mps:45e6,rarity:"Secret"},
+  "orcaledon":{tier:"S",cost:7e9,mps:40e6,rarity:"Secret"},
+  "los bros":{tier:"S",cost:6e9,mps:37.5e6,rarity:"Secret"},
+  "ketupat kepat":{tier:"S",cost:5e9,mps:35e6,rarity:"Secret"},
+  "graipuss medussi":{tier:"S",cost:200e6,mps:1e6,rarity:"Secret"},
+  "los orcalitos":{tier:"S",cost:45e6,mps:310000,rarity:"Brainrot God"},
+  "orcalita orcala":{tier:"S",cost:45e6,mps:240000,rarity:"Brainrot God"},
+  "cacasito satalito":{tier:"S",cost:45e6,mps:240000,rarity:"Brainrot God"},
+  "las vaquitas saturnitas":{tier:"A",cost:160e6,mps:750000,rarity:"Secret"},
+  "job job job sahur":{tier:"A",cost:175e6,mps:700000,rarity:"Secret"},
+  "fragola la la la":{tier:"A",cost:125e6,mps:450000,rarity:"Secret"},
+  "blackhole goat":{tier:"A",cost:75e6,mps:400000,rarity:"Secret"},
+  "belula beluga":{tier:"A",cost:60e6,mps:290000,rarity:"Brainrot God"},
+  "anpali babel":{tier:"A",cost:48e6,mps:280000,rarity:"Brainrot God"},
+  "bombardini tortinii":{tier:"A",cost:50e6,mps:225000,rarity:"Brainrot God"},
+  "los tungtungtungcitos":{tier:"A",cost:37.5e6,mps:210000,rarity:"Brainrot God"},
+  "ballerino lololo":{tier:"A",cost:35e6,mps:200000,rarity:"Brainrot God"},
+  "alessio":{tier:"B",cost:17.5e6,mps:850000,rarity:"Brainrot God"},
+  "tralalero tralala":{tier:"B",cost:10e6,mps:50000,rarity:"Brainrot God"},
+  "espresso signora":{tier:"B",cost:25e6,mps:70000,rarity:"Brainrot God"},
+  "carrotini brainini":{tier:"B",cost:4.7e6,mps:15000,rarity:"Mythic"},
+  "los noobinis":{tier:"B",cost:4.3e6,mps:12500,rarity:"Mythic"},
+  "gorillo watermelondrillo":{tier:"B",cost:3e6,mps:8000,rarity:"Mythic"},
+  "sigma boy":{tier:"C",cost:325000,mps:1300,rarity:"Legendary"},
+  "chef crabracadabra":{tier:"C",cost:150000,mps:600,rarity:"Legendary"},
+  "ballerina cappuccina":{tier:"C",cost:100000,mps:500,rarity:"Legendary"},
+  "penguino cocosino":{tier:"C",cost:45000,mps:300,rarity:"Epic"},
+  "salamino penguino":{tier:"C",cost:40000,mps:250,rarity:"Epic"},
+  "tim cheese":{tier:"C",cost:500,mps:5,rarity:"Common"},
+  "lirili larila":{tier:"C",cost:250,mps:3,rarity:"Common"},
+  "noobini pizzanini":{tier:"C",cost:25,mps:1,rarity:"Common"}
+};
+
+function find(name){
+  return brainrots[name.toLowerCase()];
+}
+
+function checkValue(){
+  const name=document.getElementById("single").value;
+  const d=find(name);
+  document.getElementById("singleOut").textContent =
+    d ? `🧠 ${name}
+Tier: ${d.tier}
+Cost: $${d.cost.toLocaleString()}
+Money/sec: $${d.mps.toLocaleString()}
+Rarity: ${d.rarity}`
+      : "❌ Brainrot not found";
+}
+
+function tradeValue(d){ return d.mps * tierMultiplier[d.tier]; }
+
+function checkTrade(){
+  const a=find(document.getElementById("trade1").value);
+  const b=find(document.getElementById("trade2").value);
+  const tradeOut=document.getElementById("tradeOut");
+  if(!a||!b){ tradeOut.textContent="❌ Invalid name"; return; }
+  const v1=tradeValue(a), v2=tradeValue(b);
+  let r="🤝 FAIR";
+  if(v2>v1*1.1) r="✅ W";
+  if(v1>v2*1.1) r="❌ L";
+  tradeOut.textContent=`Your Value: ${Math.round(v1)}
+Their Value: ${Math.round(v2)}
+Result: ${r}`;
+}
+
+function calcProfit(){
+  const d=find(document.getElementById("profit").value);
+  const profitOut=document.getElementById("profitOut");
+  profitOut.textContent = d
+    ? `Per sec: $${d.mps}
+Per min: $${d.mps*60}
+Per hour: $${d.mps*3600}`
+    : "❌ Brainrot not found";
+}
+</script>
+</body>
+</html>
